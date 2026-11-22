@@ -19,7 +19,7 @@ export default defineConfig([
     },
   },
   {
-    files: ['server/**/*.js'],
+    files: ['server/**/*.js', 'auth-server/**/*.js'],
     languageOptions: {
       sourceType: 'commonjs',
       globals: globals.node,

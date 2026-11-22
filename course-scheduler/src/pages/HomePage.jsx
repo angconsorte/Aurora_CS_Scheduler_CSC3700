@@ -1,10 +1,14 @@
 import { useState, useEffect } from 'react'
+import { useNavigate } from 'react-router-dom'
 import useFetch from '../hooks/useFetch'
 import CourseList from '../components/CourseList'
 import ProgressSummary from '../components/ProgressSummary'
+import { authHeader, getUser, clearToken } from '../utils/auth'
 
 
 export default function HomePage() {
+    const user = getUser()
+    const navigate = useNavigate()
     const { data, isPending: coursesPending, error: coursesError } = useFetch('/api/courses')
     const { data: savedCompletions, isPending: completionsPending, error: completionsError } =
         useFetch('/api/completions')
@@ -63,9 +67,15 @@ export default function HomePage() {
         try {
             const res = await fetch(`${import.meta.env.VITE_API_BASE_URL}/api/completions`, {
                 method: 'PUT',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', ...authHeader() },
                 body: JSON.stringify(completed),
             })
+            // Missing, invalid, or expired token -> log out and go to the login page
+            if (res.status === 401 || res.status === 403) {
+                clearToken()
+                navigate('/login', { replace: true })
+                return
+            }
             const body = await res.json()
             if (!res.ok) throw new Error(body.error || 'Could not save progress')
             setMessage({ ok: true, text: 'Saved!' })
@@ -91,6 +101,7 @@ export default function HomePage() {
     return (
         <div className="home-page container">
             <h1 className="home-page_title">Aurora CS Course Scheduler</h1>
+            {user && <p className="home-page_welcome text-muted">Welcome, {user.name}</p>}
             {isPending && <p className="home-page_loading">Loading...</p>}
             {error && <div className="home-page_error alert alert-danger">{error}</div>}
             {courses && (

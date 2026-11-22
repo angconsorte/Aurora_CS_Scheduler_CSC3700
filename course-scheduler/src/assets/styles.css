@@ -88,3 +88,8 @@
     padding-top: 1.5rem;
     padding-bottom: 1.5rem;
 }
+
+/* Login / Register */
+.auth-page_form {
+    max-width: 400px;
+}
